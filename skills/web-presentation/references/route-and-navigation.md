@@ -25,6 +25,8 @@ wp project route add <project_id> --page-id <page_id> --route details --parent c
 
 替换前重新读取整树并保留任务范围外的节点。`route add` 和 `route update` 也通过读取当前树后整树写回实现，自动保留其它节点和原始放映覆盖；当前接口没有版本条件，读取后仍可能发生并发覆盖，幂等键不能解决并发冲突。不要并行修改同一项目路由，发现基线变化应重新协调，而非盲目覆盖。
 
+路由树决定页码：Runtime 按同级 `order` 稳定排序后对可见页面连续编号，`useCurrentPage`、`useRouteCatalog` 和放映都读这同一份目录。重排、新增、删除或隐藏路由不会让平台把已有截图判为过期——截图、封面和缩略图上的页码与目录文字保持捕获时的旧值，改动路由后必须主动重截目录页和带页码的页面。
+
 ## 放映配置与路由覆盖
 
 项目默认放映配置通过 `wp project slideshow get <project_id>` 读取，通过 `wp project slideshow update <project_id> --slideshow-file <file>` 整体写回。schema 4 的完整对象：

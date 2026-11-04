@@ -68,12 +68,14 @@ Runtime 主题语义颜色键是：
 页面需要页码、目录或导航数据时，用 Runtime Kit composable 读取数据，UI 由页面源码实现：
 
 - `usePageSize`：当前真实画布宽高和 `pageStyle`；
-- `useCurrentPage`：当前页码、总页数和标题；
+- `useCurrentPage`：当前页码、总页数和标题；页码由 Runtime 按当前项目的路由目录解析，单页预览与截图按页面模块入口反查同一份目录，页面未挂路由或所在路由被隐藏时为 `0`。直接渲染 `currentPage` / `totalPages`，禁止 `currentPage > 0 ? currentPage : <常量>` 这类把序号烘进源码的兜底；要处理未挂载就用 `v-if="currentPage > 0"` 隐藏页码，而不是补常量；
 - `useRouteCatalog`：路由目录数据；
 - `usePageNavigation`：上下页/跳转控制；
 - `useTheme`：高级场景读取主题 Logo 或样式。
 
 这些能力不提供默认目录 UI、分页 UI、导航按钮、卡片或网页模板。真实 import path 必须来自 `wp runtime-kit list/get`，不得使用未带 `.vN` 的旧路径或 `@runtime-kit/internal/...`。
+
+截图与封面上的页码、总页数和目录文字是捕获时快照：路由重排、新增、删除或隐藏都不会让平台把旧截图判为过期，改动路由后这些页需要主动重截，也不要据旧截图的页码反推源码有误再改写常量。
 
 ## 布局诊断的处理优先级
 
