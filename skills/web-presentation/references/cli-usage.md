@@ -85,13 +85,13 @@ wp page version snapshot <page_id> <version_no> --name "内容确认版" --idemp
 
 ## 音频资源与项目音频设置
 
-先读取能力：
+可先查看工作空间能力与音频资产列表：
 
 ```bash
 wp --json workspace capabilities --workspace-id <workspace_id>
 ```
 
-`slideshow.audio` 的 `audio_assets`、`page_narration`、`audio_cues` 分别表示音频资产、页面旁白和项目 cue 是否开放。未开放的能力不得写入或向用户承诺；当前服务可能只开放 `audio_assets`。
+`slideshow.audio` 的 `audio_assets`、`page_narration`、`audio_cues` 描述已实现的音频能力，不再作为阶段门禁；权限与真实 active 音频资源合法性由服务端统一校验。
 
 音频是 `asset_type=audio` 的工作空间资源：
 
@@ -119,8 +119,8 @@ wp --json project audio clear <project_id> --idempotency-key <key>
 - `get` 返回带 `asset_name`、`asset_type`、`asset_status` 的读取摘要；`update` 只接受 `master_volume_percent`、`narration_volume_percent`、`effects_volume_percent` 与 `cue_bindings`（每项只允许 `key`、`asset_id`、`gain_percent`）。
 - `update` 必须提交完整对象，未知字段、只读字段、`null` 与缺失音量会被拒绝；显式空 `cue_bindings` 表示清空绑定。
 - `clear` 只删除 cue 绑定并保留三段音量，由服务端单事务执行；不要用 `get` 后 `update` 模拟清空。
-- cue 绑定只接受当前工作空间 active 音频资源的 ID，key 为小写点分段且在同一项目内唯一。含非空 cue 的写入（含 `project update` 与 `project configuration update`）要求 `capabilities.slideshow.audio.audio_cues=true`；能力缺失或为 false 时 CLI 不发送写入。
-- 不含非空 cue 的音量写入和 `clear` 不受 `audio_cues` 门禁；非空 cue 被拒时错误码为 `AUDIO_CUES_NOT_OPEN`，不会发送业务写入。完整绑定字段与范围可在 `project audio update --help` 的 `referencedSchemas.AudioCueBindingInput` 查看，能力关闭不影响读取 Schema。
+- `cue_bindings` 只接受当前工作空间 active 音频资源的 `asset_id`，`key` 须为非空字符串（推荐小写点分段）且在同一项目内唯一；本地提交时会校验三段音量与 `gain_percent` 为 `0–100` 的严格整数、拒绝未知字段和只读字段，并由服务端校验权限和资源合法性。
+- 完整绑定字段与范围可在 `project audio update --help` 的 `referencedSchemas.AudioCueBindingInput` 查看。
 - `wp project get --json` 保留服务端返回的 `slideshow` 与 `audio_settings`；旧服务端缺字段时保持缺失，不补 null 或默认配置。需要完整绑定摘要时仍使用 `project audio get` 或 `project configuration get`。
 
 旁白与交互音效的页面写法、能力约束和验证边界见 [资源与设计系统](./design-system-and-assets.md)；CLI 只能写入配置和源码，不能证明声音已播放。

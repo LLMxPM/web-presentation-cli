@@ -24,7 +24,7 @@ Web Presentation 的核心边界是“当前工作空间”。所有资源归属
 - 项目 configuration 是项目自己的展示快照；style 只是可复用模板，应用 style 后不会持续同步。
 - 项目 slideshow 保存默认整页动画、翻页方式、循环与实际完成后停留（schema 4 的 `completion_delay_ms`）；路由节点可整组覆盖 `transition`/`advance`，`null` 表示继承。保存设置不代表已控制浏览器播放。
 - 项目 audio_settings 保存主音量、旁白音量、音效音量与 cue 绑定；读取以项目配置返回的 `asset_name/asset_status` 为准，写入只接受当前工作空间 active `audio` 资源的 `asset_id`。省略设置表示保留，显式空 `cue_bindings` 表示清空，显式 `null` 被拒绝。
-- 工作空间 capabilities 的 `slideshow.audio` 决定音频资产、页面旁白和项目 cue 是否真正可用。能力未开放时，即使源码或配置写入成功，也不得向用户宣称旁白自动播放或音效已发声。
+- `slideshow.audio` 描述已实现的音频资产、页面旁白与项目 cue 能力，不再作为阶段门禁；权限与真实 active 音频资源仍由服务端校验。配置或源码写入成功不代表浏览器已完成真实播放与听觉验收。
 - 项目 route tree 是导航关系；页面 `project_id` 是归属关系；两者不是同一份数据。
 - `suggested_components` 和项目建议资源是推荐集合，不改变组件/资源的工作空间归属，也不限制当前空间内其它可见对象。
 - 页面/组件 `dependencies` 是当前版本源码真实依赖，不能用名称搜索结果替代。

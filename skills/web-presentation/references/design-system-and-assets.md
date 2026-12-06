@@ -4,7 +4,7 @@
 
 ## 按内容选择 Runtime 渲染能力
 
-生成页面或组件时，遇到图片、音频、数学公式、数据图表、流程图或三维模型，优先使用对应 Runtime Kit 渲染组件。这个选择从内容需求开始；没有现成资源时，文本渲染组件也可以直接接收内容。
+生成页面或组件时，遇到图片、音频、数学公式、数据图表、流程图、结构化对比表或三维模型，优先使用对应 Runtime Kit 渲染组件。这个选择从内容需求开始；没有现成资源时，文本渲染组件也可以直接接收内容。各能力的表达美化原则见 [信息视觉化与平台媒介选型](./visual-expression-and-critique.md#信息视觉化与平台媒介选型)。
 
 | 内容表达 | 资源的 `render_type` | 优先使用 |
 | --- | --- | --- |
@@ -16,6 +16,8 @@
 | 流程图、关系图等 Mermaid 图 | `mermaid` | `AssetMermaid`，内容为 Mermaid 源码 |
 | 柱状图、折线图、饼图等数据图表 | `chart` | `AssetChart`，内容为 ECharts option JSON 文本 |
 | 数学公式 | `formula` | `AssetFormula`，内容为 LaTeX 文本 |
+| 多维结构对比表（支持导出原生 PPT 表格） | （直接 props） | `DataTable.v1`，按需通过 `styles` 强调表头与推荐列 |
+| 跨区块 DOM 节点连线（高级按需） | （直接 props） | `Connector.v1`，仅用于标准流程图无法表达的高定架构/关系连线，须在页面/项目预览和截图中实测对齐 |
 | 图标 | `icon` | `Icon` |
 | 自定义图片布局或背景 | `image` | `useAssetSrc` / `useAssetBackground` 解析资源 URL |
 
@@ -46,7 +48,7 @@ wp --json asset get <asset_id>
 wp runtime-kit get AssetModel.v1
 ```
 
-- 首期只接受自包含 GLB；使用真实资源 `name`，不向 `AssetModel` 传 URL、本地路径、GLB 文本或 base64。资源含动画数据不代表支持动画播放，当前展示静态姿态。
+- 首期只接受自包含 GLB；使用真实资源 `name`，不向 `AssetModel` 传 URL、本地路径、GLB 文本或 base64。默认展示静态姿态；资源含动画数据不代表支持动画播放，片段播放与受限句柄用法见 [Motion 创作](./motion-authoring.md)。
 - 使用前读取 `AssetModel` 最新契约和资源的场景/相机摘要，按“查询模型 → 读取渲染契约 → 配置视角”执行；相机索引与显式 `cameraPosition`/`cameraTarget` 互斥，位置和目标必须成对且不重合。
 - 容器必须通过完整静态 class 声明明确宽高，例如 `w-full h-80`；不要给 `AssetModel` 传 `style`，也不要用 `min-h` 或内容自由高度作为尺寸来源。
 - 工作空间没有合适模型时，不编造资源名，也不要用文本工具伪造 GLB。用户已提供本地 GLB 时，将其保存到 `.tmp/web-presentation/` 后执行 `wp asset upload --type model3d`，再按返回的真实 ID/name 引用；只有缺少可用模型文件时，才请求用户补充。
@@ -81,7 +83,7 @@ wp --json workspace capabilities
 wp --json asset list
 wp --json asset get <asset_id>
 wp runtime-kit get AssetAudio.v1
-wp runtime-kit get useAudioCue.v2
+wp runtime-kit get useAudioCue.v1
 ```
 
 `slideshow.audio` 三项描述已实现能力，不再作为阶段门禁。仍需查询当前版本化 Runtime Kit 和真实资源；旁白由显式 Scene 任务等待 ended，cue 等真实播放许可回执。
@@ -118,14 +120,14 @@ wp asset replace <asset_id> .tmp/web-presentation/chapter-01-v2.mp3 \
 
 ```ts
 // 文件功能：演示通过 Runtime Kit composable 请求播放项目绑定的交互音效。
-import { useAudioCue } from '@runtime-kit/public/composables/audio/useAudioCue.v2'
+import { useAudioCue } from '@runtime-kit/public/composables/audio/useAudioCue.v1'
 
 const { playCue } = useAudioCue()
 void playCue('interaction.confirm')
 ```
 
 - 只接受 `interaction.*` key；`transition.forward` 和 `transition.backward` 由 Runtime 切页通道独占，页面调用返回 `unavailable`。
-- 交互音效只用 useAudioCue.v2 的 interaction.* key；Promise 等真实 play 许可，不等音效结束。静音、静态或无绑定按返回值处理，不阻塞业务，也不直接构造 Audio。
+- 交互音效只用 `useAudioCue.v1` 的 `interaction.*` key；播放请求只在允许播放的运行上下文生效，静音、静态或无绑定按返回值处理，不阻塞业务，也不直接构造 Audio。
 - 静态截图、缩略图、检查与导出为 no-op；交互预览仍按当前许可处理，不能凭静态截图宣称已发声。
 - cue 绑定属于项目级音频设置，不是页面源码资源；不要向 `useAudioCue` 传 URL、资源 ID、音量或 `Audio` 实例。
 
@@ -208,7 +210,7 @@ wp asset upload .tmp/web-presentation/hero-image.png --type image --name hero-im
 
 ## 主题
 
-主题负责共享视觉语义、色板、Logo 与字体绑定。多页统一视觉时优先使用主题类，不要在每页硬编码品牌色；现有主题与用户目标不匹配时再复制或创建主题。
+主题负责共享视觉语义、色板、Logo 与字体绑定。多页统一视觉时优先使用主题类，不要在每页硬编码品牌色；现有主题与用户目标不匹配时再复制或创建主题。配色比例与三槽字体阶梯规划见 [视觉设计系统与固定画布构图](./visual-design-and-layout.md#先立设计系统再写第一页)。
 
 - 创建主题必须指定稳定、未占用的 `key`；key 创建后不可修改。
 - 主题维护支持通过 `--payload-file` 传入名称、说明、色板（`palette`）、图片（`logo_asset_id`、`invert_logo_asset_id`、`project_icon_asset_id`）及标题/正文/代码三槽字体配置。

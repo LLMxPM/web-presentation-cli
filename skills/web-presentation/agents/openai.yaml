@@ -1,4 +1,4 @@
 interface:
   display_name: "Web Presentation"
-  short_description: "通过 wp CLI 生成、校验和完善 Web Presentation 演示页面"
-  default_prompt: "使用 $web-presentation 通过 wp CLI 完成平台内演示页面生成或修改；首次使用时先阅读平台概念与运行逻辑，再按任务读取页面生成、代码规范、资源设计系统和校验交付参考。"
+  short_description: "通过 wp CLI 策划、设计、生成、审稿并交付高质量 Web Presentation 演示"
+  default_prompt: "使用 $web-presentation 通过 wp CLI 完成平台内演示策划、视觉设计、页面与资产创作、截图审稿与交付；首次使用时先阅读平台概念与运行逻辑，创作或改版任务同步加载叙事结构、视觉设计系统、信息视觉化与截图审稿参考，并按操作加载对应平台规范。"

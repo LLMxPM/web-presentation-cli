@@ -1,14 +1,14 @@
 # Scene 动效创作
 
-先读当前 `wp standards page` 与真实项目配置，再查询版本化能力：
+先读当前 `wp standards page` 与真实项目配置，动效克制时机与节奏原则见 [动效与多模态叙事节奏](./visual-expression-and-critique.md#动效与多模态叙事节奏)，再查询版本化能力：
 
 ```powershell
 wp --json workspace capabilities
 wp --json runtime-kit get usePageScene.v1
 wp --json runtime-kit get useStaticPresentation.v1
-wp --json runtime-kit get AssetModel.v3
+wp --json runtime-kit get AssetModel.v1
 wp --json runtime-kit get createSceneMediaTask.v1
-wp --json runtime-kit get useAudioCue.v2
+wp --json runtime-kit get useAudioCue.v1
 ```
 
 当前能力字段为 scene，放映 schema 4。import_path 以查询结果为准，开发入口可用不等于实机验收完成。组件首轮不自行声明页级 Scene，页面统一持有任务。
@@ -40,11 +40,11 @@ usePageScene({ root, define(scene) {
 
 ## 真实模型与媒体
 
-先查资源详情 `analysis_metadata.model3d.animations`，要求 supported=true，使用真实 index/signature；不能猜动作名或从动画数量推断支持。AssetModel.v3 的组件 ref.getHandle() 只在真实首帧后返回句柄。注册 `scene.task(handle.animation({id,role:'blocking',clipIndex,signature}))`，第二段加 afterTrack。一个实例不能同时播放两个动作；相机/transform 是数值副本，onUpdate 调 invalidate，清理调 reset。不支持 seek、倒放或模型采样。
+先查资源详情 `analysis_metadata.model3d.animations`，要求 supported=true，使用真实 index/signature；不能猜动作名或从动画数量推断支持。静态展示与片段播放共用 `AssetModel.v1`：默认非交互实例只在真实首帧就绪后通过 `ref.getHandle()` 返回受限句柄，而 `interactive=true` 的实例只做查看交互、句柄恒为 `null`。注册 `scene.task(handle.animation({id,role:'blocking',clipIndex,signature}))`，第二段加 afterTrack。一个实例不能同时播放两个动作；相机/transform 是数值副本，onUpdate 调 invalidate，清理调 reset。不支持 seek、倒放或模型采样。
 
 AssetAudio.v1 的 purpose=narration、AssetVideo.v1 的 purpose=automatic 经 media-ready 点名给 createSceneMediaTask.v1，真实 ended 才完成。content 只由用户手动播放，不交给 Scene。每页最多一个自动发声主媒体，其它自动视频 muted；旁白不能 loop。受阻媒体必须在当前 Runtime/观众窗口点击允许播放，控制台或 Editor 父窗口不能代替该手势，全屏也不保证发声许可。
 
-useAudioCue.v2 的 playCue('interaction.*') 返回真实播放许可的 Promise，不等待 cue 结束，不作为 blocking 主媒体。没有 provider/绑定、静音或静态上下文按稳定结果处理。
+useAudioCue.v1 的 playCue('interaction.*') 按真实播放上下文执行，不等待 cue 结束，不作为 blocking 主媒体。没有 provider/绑定、静音或静态上下文按稳定结果处理。
 
 联合样例应同时包含数字、打字机、SVG、DOM/CSS/Canvas 粒子、两个真实动作、旁白和 cue。源码与类型验证不能替代浏览器、WebGL、发声或正式双窗口实测。
 

@@ -8,7 +8,7 @@
 - **内容组件**：卡片、图表、指标组、表格、资源展示块和普通业务区块；必须在 `preview_schema.props` 中至少声明 `width`、`height`、`minHeight` 或 `aspectRatio` 之一。
 - **原子组件**：按钮、徽章、头像、页码、图标、Logo、分割线等单一职责小单元；优先使用 `size`、`density`、`variant`、`tone` 等语义参数。
 
-只为当前页面的一次性包装不要抽成组件。若多个页面共享标题区、眉题/导航、主体区和辅助区的空间关系，应创建或复用页面组件，即使正文、图表和数据不同；若只有卡片、图表或指标模块重复，则创建内容组件。组件变化应由 props/slots 表达，并保持主题中立，不把当前项目文案、画布尺寸或 palette 写死。
+只为当前页面的一次性包装不要抽成组件。若多个页面共享标题区、眉题/导航、主体区和辅助区的空间关系，应创建或复用页面组件（详见 [资产化前置：先母版，后页面](./visual-design-and-layout.md#资产化前置先母版后页面)），即使正文、图表和数据不同；若只有卡片、图表或指标模块重复，则创建内容组件。组件变化应由 props/slots 表达，并保持主题中立，不把当前项目文案、画布尺寸或 palette 写死。
 
 ## 源码与 preview schema
 
@@ -18,7 +18,7 @@
 
 组件展示三维模型时使用 `AssetModel`，只引用真实 `model3d` 资源 `name`，容器声明明确宽高；相机索引与显式位置/目标互斥，位置和目标必须成对。`preview_schema` 的 presets 若设置模型 `name`，必须使用真实资源，不要编造模型名或传入 URL、路径、GLB 文本。
 
-组件展示音频时使用 `AssetAudio`，只引用真实 active `audio` 资源 `name`，容器声明明确宽高。内容音频使用 `purpose="content"`，组件不暴露 `autoplay`；旁白只在 `capabilities.slideshow.audio.page_narration=true` 时使用，不能设置 `loop`，同一预览实际页面最多一个旁白目标。`preview_schema` 的 presets 若设置音频 `name`，必须使用真实资源；交互音效只通过 `useAudioCue.v2` 的 `interaction.*` key，不在组件中读取或复制项目 cue 绑定。能力未开放时，不要把旁白或 cue 音效作为组件默认体验或宣称可用。
+组件展示音频时使用 `AssetAudio.v1`，只引用真实 active `audio` 资源 `name`，容器声明明确宽高。内容音频使用 `purpose="content"`，组件不暴露 `autoplay`；旁白目标设置 `purpose="narration"` 且不得设置 `loop`，同一实际预览页面最多一个旁白目标，且组件不自行声明页级 Scene（由页面通过 `createSceneMediaTask.v1` 显式接管）。`preview_schema` 的 presets 若设置音频 `name`，必须使用真实资源；交互音效只通过 `useAudioCue.v1` 的 `interaction.*` key，不在组件中读取或复制项目 cue 绑定。
 
 `preview_schema` 必须是合法 JSON 对象，结构通常为：
 
