@@ -108,3 +108,9 @@ wp preview get --page-id 21 --version 5
 对应主仓 `5fce614` 的 `editor/src/types/openapi.json`，其中 `page.version.snapshot` 与 `page.version.preview` 两个 operation 已存在。本仓 `uv sync --all-packages --frozen` 后完整 API Client/CLI 回归 232 项通过、无跳过；`wp --version`、`wp --help`、`uv build` 产物经 `twine check` 与 `verify_skill_distribution.py` 校验通过，产物在 `.tmp/dist-0.4.2`。
 
 真实平台侧的历史版本导出、diff 与历史预览联调未在本次发布中实测，仍需按主仓 External API E2E 验收。
+
+## v0.4.3 发布验证（2026-12-07）
+
+本版作为 `web-presentation-cli` `0.4.3` 同步打包发布内置 Skill `1.4.9`（兼容范围 `>=0.4.2,<0.5.0`），CLI 命令集合相对 `0.4.2` 保持不变；内置 Skill 补充叙事策划、视觉设计系统与反模板化构图、多模态视觉表达、设计师视角截图审稿指南，以及页码按 Runtime 路由目录解析与路由改动后主动重截指引。
+
+对应主仓 `v0.4.7` 候选（`3870a9f`）的 `editor/src/types/openapi.json` 跨仓契约对拍通过。本仓执行 `uv lock`、`uv sync --all-packages --frozen` 后全量 API Client/CLI 回归 236 项全部通过、无跳过；`wp --version`（`wp, version 0.4.3`）、`wp --help`、`uv build` 产物及 `verify_skill_distribution.py` 校验通过，产物在 `.tmp/dist-0.4.3`。

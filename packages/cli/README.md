@@ -102,7 +102,7 @@ wp --raw project list
 
 Skill 与 CLI 一起发布，但使用独立版本。`wp skill status` 会识别缺失、过期、较新、不兼容、用户修改和未受管理等状态；普通升级不会覆盖用户修改，`--force` 会先保留同级备份。CLI 升级不会隐式改写已安装 Skill，需要重新运行 `wp skill install` 完成同步。若此前版本曾向 `.claude/skills`、`.mimocode/skills`、`~/.config/mimocode/skills` 或 `.workbuddy/skills` 安装过副本，升级后请手动移除这些旧目录，统一使用 `.agents/skills`。
 
-当前源码版本关系：CLI `0.4.2` 内置 `web-presentation` Skill `1.4.9`，Skill 兼容范围为 `>=0.4.2,<0.5.0`。升级 CLI 后需重新运行 `wp skill install` 同步原安装范围；Doctor 会展示安装原因、实际版本和修复命令。构建时会把版本关系与规范化内容 SHA-256 写入 manifest。
+当前源码版本关系：CLI `0.4.3` 内置 `web-presentation` Skill `1.4.9`，Skill 兼容范围为 `>=0.4.2,<0.5.0`。升级 CLI 后需重新运行 `wp skill install` 同步原安装范围；Doctor 会展示安装原因、实际版本和修复命令。构建时会把版本关系与规范化内容 SHA-256 写入 manifest。
 
 `wp skill export` 生成的标准 ZIP 可用于支持本地上传的产品；CLI 不从 URL 或第三方仓库下载 Skill。
 
@@ -150,11 +150,11 @@ wp job wait <job_id>
 写入命令支持 `--idempotency-key <key>`；网络超时后需要重放同一业务请求时复用原 key，不要把同一个 key 用于不同请求。
 
 
-### Skill 1.4.9 内容创作重构（基于 CLI 0.4.2）
+### 0.4.3 行为变更（内置 Skill 1.4.9）
 
 - 重构 `web-presentation` Skill 为“内容与设计创作参考 + 平台与执行参考”双层渐进披露结构，保持入口 `SKILL.md` 精炼。
 - 新增 `storytelling-and-structure.md`、`visual-design-and-layout.md`、`visual-expression-and-critique.md`，覆盖场景定调、Storyboard、结论化标题、设计系统与 60-30-10 配色、反“AI 模板味”底线、8 套固定画布版式原型、信息视觉化选型（补齐 `DataTable.v1` 与高级按需 `Connector.v1`）、动效节奏及 6 维截图审稿与两轮精修闭环。
-- 统一清理已失效的 `AssetModel.v3` / `useAudioCue.v2` 版本漂移（对齐 `AssetModel.v1` / `useAudioCue.v1`）以及过时的 `slideshow.audio` 阶段门禁描述。
+- 页码按 Runtime 路由目录解析，补充路由改动后目录/页码/导航页需主动重截的指引；统一清理已失效的 `AssetModel.v3` / `useAudioCue.v2` 版本漂移（对齐 `AssetModel.v1` / `useAudioCue.v1`）以及过时的 `slideshow.audio` 阶段门禁描述；Skill 兼容范围仍为 `>=0.4.2,<0.5.0`。
 
 ### 0.4.2 行为变更
 
